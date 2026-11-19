@@ -8,7 +8,7 @@ max_message_size: 65536
 streams:
   INDEX:
     name: "INDEX"
-    subjects: ["index.notify.*", "resources.discovered.*", "resources.ingest.requested.*", "resources.ready.*"]
+    subjects: ["index.notify.*", "index.work.*", "resources.discovered.*", "resources.ingest.requested.*", "resources.ready.*"]
     storage: "file"
     retention: "limits"
     max_age: 604800
