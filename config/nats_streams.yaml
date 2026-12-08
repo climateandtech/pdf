@@ -28,6 +28,22 @@ streams:
     replicas: 1
     description: "Document uploads, processing, catalog/summarize, and results"
 
+  SEARCH:
+    name: "SEARCH"
+    subjects:
+      - "search.web.fetch.*"
+      - "search.web.summarize.*"
+      - "search.web.summarize.result.*"
+      - "search.web.rerank.*"
+      - "search.web.rerank.result.*"
+    storage: "file"
+    retention: "limits"
+    max_age: 3600
+    max_msgs: 50000
+    max_consumers: -1
+    replicas: 1
+    description: "Interactive web deepen (extractive + bge reranker)"
+
   CHUNKS:
     name: "CHUNKS"
     subjects: ["chunks.*"]
