@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from rerank_worker import rerank_passages, summarize_ephemeral
+import asyncio
+from unittest.mock import MagicMock
+
+from rerank_worker import WebDeepenWorker, rerank_passages, summarize_ephemeral
 
 
 def test_summarize_ephemeral_empty() -> None:
@@ -35,3 +38,29 @@ def test_rerank_passages_mock_model(monkeypatch) -> None:
     )
     assert out["scores"][0]["id"] == "u1"
     assert out["scores"][0]["score"] == 0.9
+
+
+def test_connect_uses_nats_config_connection_url(monkeypatch) -> None:
+    """Belief: worker uses NatsConfig().connection_url (token-aware), not from_env."""
+    cfg = MagicMock()
+    cfg.connection_url = "nats://token@host:4223"
+    cfg.connect_timeout = 10
+    cfg.url = "nats://host:4223"
+    monkeypatch.setattr("rerank_worker.NatsConfig", lambda: cfg)
+    connected: dict[str, object] = {}
+
+    async def _connect(url: str, connect_timeout: int = 10):
+        connected["url"] = url
+        connected["timeout"] = connect_timeout
+        nc = MagicMock()
+        nc.jetstream.return_value = MagicMock()
+        return nc
+
+    monkeypatch.setattr("rerank_worker.nats.connect", _connect)
+
+    import asyncio
+
+    worker = WebDeepenWorker()
+    asyncio.run(worker.connect())
+    assert connected["url"] == "nats://token@host:4223"
+    assert connected["timeout"] == 10

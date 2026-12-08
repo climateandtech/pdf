@@ -147,9 +147,14 @@ class WebDeepenWorker:
         self.js: Any = None
 
     async def connect(self) -> None:
-        cfg = NatsConfig.from_env()
-        self.nc = await nats.connect(cfg.url)
+        cfg = NatsConfig()
+        self.nc = await nats.connect(
+            cfg.connection_url,
+            connect_timeout=cfg.connect_timeout,
+        )
         self.js = self.nc.jetstream()
+        # Never log token-bearing URL.
+        logger.info("web deepen worker connected to NATS %s", cfg.url)
 
     async def _handle(
         self,
