@@ -1,0 +1,24 @@
+[Unit]
+Description=GPU web deepen NATS worker (search.web.summarize.* + search.web.rerank.*)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/home/smoldocling/apps/pdf
+EnvironmentFile=-/home/smoldocling/apps/pdf/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=OMP_NUM_THREADS=4
+Environment=WEB_DEEPEN_JOB_TIMEOUT_S=120
+Environment=SEARCH_WEB_RERANKER_MODEL=BAAI/bge-reranker-v2-m3
+Environment=WEB_RERANK_WORKER_HEARTBEAT_PATH=/home/smoldocling/apps/pdf/web-rerank-worker.heartbeat
+ExecStart=/home/smoldocling/apps/pdf/venv/bin/python /home/smoldocling/apps/pdf/rerank_worker.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/home/smoldocling/apps/pdf/web-rerank-worker.log
+StandardError=append:/home/smoldocling/apps/pdf/web-rerank-worker.log
+
+[Install]
+WantedBy=default.target

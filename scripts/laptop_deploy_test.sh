@@ -55,9 +55,11 @@ gpu_systemd_user "cd ${GPU_TEST_DIR} && ./scripts/install_systemd_test_workers.s
 if [ "$RESTART" = true ]; then
   gpu_systemd_user "
     systemctl --user restart smoldocling-docling-worker-test.service \
-      smoldocling-docling-chunk-worker-test.service
+      smoldocling-docling-chunk-worker-test.service \
+      smoldocling-web-rerank-worker-test.service
     systemctl --user is-active smoldocling-docling-worker-test.service \
-      smoldocling-docling-chunk-worker-test.service
+      smoldocling-docling-chunk-worker-test.service \
+      smoldocling-web-rerank-worker-test.service
   "
 fi
 echo "Done."

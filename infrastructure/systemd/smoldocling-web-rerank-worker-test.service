@@ -1,0 +1,25 @@
+[Unit]
+Description=GPU web deepen NATS worker — test broker (search.web.* on pdf-test)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/home/smoldocling/apps/pdf-test
+EnvironmentFile=-/home/smoldocling/apps/pdf-test/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=OMP_NUM_THREADS=4
+Environment=DOCLING_GPU_PROFILE=20gb_nats
+Environment=WEB_DEEPEN_JOB_TIMEOUT_S=120
+Environment=SEARCH_WEB_RERANKER_MODEL=BAAI/bge-reranker-v2-m3
+Environment=WEB_RERANK_WORKER_HEARTBEAT_PATH=/home/smoldocling/apps/pdf-test/web-rerank-worker.heartbeat
+ExecStart=/home/smoldocling/apps/pdf-test/venv/bin/python /home/smoldocling/apps/pdf-test/rerank_worker.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/home/smoldocling/apps/pdf-test/web-rerank-worker-test.log
+StandardError=append:/home/smoldocling/apps/pdf-test/web-rerank-worker-test.log
+
+[Install]
+WantedBy=default.target
