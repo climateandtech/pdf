@@ -187,14 +187,14 @@ class WebDeepenWorker:
         sum_sub = await ensure_pull_subscribe(
             self.js,
             stream="SEARCH",
+            subject=SUMMARIZE_FILTER,
             durable=SUMMARIZE_DURABLE,
-            filter_subject=SUMMARIZE_FILTER,
         )
         rerank_sub = await ensure_pull_subscribe(
             self.js,
             stream="SEARCH",
+            subject=RERANK_FILTER,
             durable=RERANK_DURABLE,
-            filter_subject=RERANK_FILTER,
         )
         logger.info("web deepen worker listening summarize=%s rerank=%s", SUMMARIZE_FILTER, RERANK_FILTER)
         while True:
@@ -205,15 +205,15 @@ class WebDeepenWorker:
             ):
                 try:
                     msgs = await sub.fetch(1, timeout=1)
-                except TimeoutError:
+                except nats.errors.TimeoutError:
                     continue
                 except Exception:
                     logger.exception("fetch failed")
                     await asyncio.sleep(1)
                     continue
                 for msg in msgs:
-                    await ack_heartbeat(msg)
-                    await self._handle(msg, handler=handler, result_prefix=prefix)
+                    async with ack_heartbeat(msg, interval_s=30):
+                        await self._handle(msg, handler=handler, result_prefix=prefix)
 
 
 async def main() -> None:
