@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""GPU web deepen workers: search.web.summarize.* + search.web.rerank.*.
+"""GPU SEARCH workers: web deepen + post-fusion refine LLM judge.
 
 JetStream job → result (correlation_id). No platform resource_id required.
-Cross-encoder default: BAAI/bge-reranker-v2-m3.
+- search.web.summarize.* / search.web.rerank.* (cross-encoder)
+- search.refine.llm.job (Ollama relevance judge)
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from typing import Any
 import nats
 
 from config import NatsConfig
+from search_refine_llm_judge import judge_search_hit
 from worker_ack import ack_heartbeat, ensure_pull_subscribe, is_retryable_error
 
 logger = logging.getLogger(__name__)
@@ -29,6 +31,10 @@ SUMMARIZE_RESULT_PREFIX = "search.web.summarize.result"
 RERANK_FILTER = "search.web.rerank.*"
 RERANK_DURABLE = "gpu_web_rerank_worker"
 RERANK_RESULT_PREFIX = "search.web.rerank.result"
+
+REFINE_LLM_FILTER = "search.refine.llm.job"
+REFINE_LLM_DURABLE = "gpu_search_refine_llm_worker"
+REFINE_LLM_RESULT_PREFIX = "search.refine.llm.result"
 
 JOB_TIMEOUT_S = int(os.getenv("WEB_DEEPEN_JOB_TIMEOUT_S", "120"))
 RERANK_MODEL = os.getenv("SEARCH_WEB_RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
@@ -196,12 +202,24 @@ class WebDeepenWorker:
             subject=RERANK_FILTER,
             durable=RERANK_DURABLE,
         )
-        logger.info("web deepen worker listening summarize=%s rerank=%s", SUMMARIZE_FILTER, RERANK_FILTER)
+        refine_sub = await ensure_pull_subscribe(
+            self.js,
+            stream="SEARCH",
+            subject=REFINE_LLM_FILTER,
+            durable=REFINE_LLM_DURABLE,
+        )
+        logger.info(
+            "web deepen worker listening summarize=%s rerank=%s refine_llm=%s",
+            SUMMARIZE_FILTER,
+            RERANK_FILTER,
+            REFINE_LLM_FILTER,
+        )
         while True:
             _touch_heartbeat()
             for sub, handler, prefix in (
                 (sum_sub, summarize_ephemeral, SUMMARIZE_RESULT_PREFIX),
                 (rerank_sub, rerank_passages, RERANK_RESULT_PREFIX),
+                (refine_sub, judge_search_hit, REFINE_LLM_RESULT_PREFIX),
             ):
                 try:
                     msgs = await sub.fetch(1, timeout=1)

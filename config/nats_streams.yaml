@@ -36,13 +36,14 @@ streams:
       - "search.web.summarize.result.*"
       - "search.web.rerank.*"
       - "search.web.rerank.result.*"
+      - "search.refine.llm.*"
     storage: "file"
     retention: "limits"
     max_age: 3600
     max_msgs: 50000
     max_consumers: -1
     replicas: 1
-    description: "Interactive web deepen (extractive + bge reranker)"
+    description: "Interactive web deepen + post-fusion refine LLM judge"
 
   CHUNKS:
     name: "CHUNKS"
@@ -151,6 +152,14 @@ consumers:
       max_deliver: 5
       max_ack_pending: 1
       description: "GPU extractive summarize (sentence embeddings + k-means)"
+    - name: "gpu_search_refine_llm_worker"
+      stream: "SEARCH"
+      durable: "gpu_search_refine_llm_worker"
+      filter_subject: "search.refine.llm.job"
+      ack_wait: 120
+      max_deliver: 5
+      max_ack_pending: 4
+      description: "Ollama judge on search.refine.llm.job (same process as web-rerank worker)"
 
 auto_create:
   enabled: false
