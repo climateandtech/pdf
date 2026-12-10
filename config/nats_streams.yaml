@@ -36,7 +36,8 @@ streams:
       - "search.web.summarize.result.*"
       - "search.web.rerank.*"
       - "search.web.rerank.result.*"
-      - "search.refine.llm.*"
+      - "search.refine.llm.job"
+      - "search.refine.llm.result.*"
     storage: "file"
     retention: "limits"
     max_age: 3600
