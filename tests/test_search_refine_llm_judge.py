@@ -2,7 +2,15 @@
 
 from __future__ import annotations
 
-from search_refine_llm_judge import judge_search_hit, _parse_judge_json
+from search_refine_llm_judge import _ollama_base, judge_search_hit, _parse_judge_json
+
+
+def test_ollama_base_defaults_to_gpu_prod_port(monkeypatch) -> None:
+    monkeypatch.delenv("OLLAMA_URL", raising=False)
+    monkeypatch.delenv("OLLAMA_API_BASE_URL", raising=False)
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
+    monkeypatch.delenv("OLLAMA_PORT", raising=False)
+    assert _ollama_base() == "http://127.0.0.1:16942"
 
 
 def test_parse_judge_json_object() -> None:

@@ -13,6 +13,7 @@ Environment=PYTHONUNBUFFERED=1
 Environment=OMP_NUM_THREADS=4
 Environment=WEB_DEEPEN_JOB_TIMEOUT_S=120
 Environment=SEARCH_WEB_RERANKER_MODEL=BAAI/bge-reranker-v2-m3
+Environment=OLLAMA_URL=http://127.0.0.1:16942
 Environment=WEB_RERANK_WORKER_HEARTBEAT_PATH=/home/smoldocling/apps/pdf/web-rerank-worker.heartbeat
 ExecStart=/home/smoldocling/apps/pdf/venv/bin/python /home/smoldocling/apps/pdf/rerank_worker.py
 Restart=always

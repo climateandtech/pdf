@@ -17,7 +17,15 @@ REFINE_RESULT_KIND = "search_refine_llm_judge_result"
 
 
 def _ollama_base() -> str:
-    return (os.getenv("OLLAMA_URL") or "http://127.0.0.1:11434").rstrip("/")
+    # GPU prod Ollama listens on :16942 (marc systemd), not stock :11434.
+    explicit = (os.getenv("OLLAMA_URL") or os.getenv("OLLAMA_API_BASE_URL") or "").strip()
+    if explicit:
+        return explicit.rstrip("/")
+    host = (os.getenv("OLLAMA_HOST") or "127.0.0.1").strip().rstrip("/")
+    if host.startswith("http"):
+        return host
+    port = (os.getenv("OLLAMA_PORT") or "16942").strip()
+    return f"http://{host}:{port}"
 
 
 def _resolve_model(requested: str | None) -> str:
